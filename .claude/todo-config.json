@@ -1,0 +1,30 @@
+{
+  "todoVisualization": {
+    "completed": {
+      "symbol": "☒",
+      "color": "green",
+      "description": "Task completed successfully"
+    },
+    "in_progress": {
+      "symbol": "●",
+      "color": "white",
+      "description": "Task currently being worked on"
+    },
+    "pending": {
+      "symbol": "☐",
+      "color": "orange",
+      "description": "Task not yet started"
+    }
+  },
+  "displaySettings": {
+    "showSymbols": true,
+    "showColors": true,
+    "showProgress": true,
+    "maxActiveAtOnce": 1
+  },
+  "taskTracking": {
+    "logCompletedTasks": true,
+    "trackDuration": true,
+    "saveHistory": true
+  }
+}

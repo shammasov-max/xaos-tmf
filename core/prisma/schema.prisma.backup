@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  tmfConfig   Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  nodeConfigs  NodeConfig[]
+  spreadsheets Spreadsheet[]
+
+  // Indexes
+  @@index([name])
+  @@index([createdAt])
+}
+
+model NodeConfig {
+  id        String   @id @default(cuid())
+  projectId String
+  config    Json
+  version   String
+  createdAt DateTime @default(now())
+
+  // Relations
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([projectId])
+  @@index([version])
+  @@index([createdAt])
+  @@unique([projectId, version])
+}
+
+model Spreadsheet {
+  id        String   @id @default(cuid())
+  projectId String
+  data      Json
+  formulas  Json
+  metadata  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  snapshots Snapshot[]
+
+  // Indexes
+  @@index([projectId])
+  @@index([createdAt])
+  @@index([updatedAt])
+}
+
+model Snapshot {
+  id           String   @id @default(cuid())
+  spreadsheetId String
+  snapshotData Json
+  createdAt    DateTime @default(now())
+
+  // Relations
+  spreadsheet Spreadsheet @relation(fields: [spreadsheetId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([spreadsheetId])
+  @@index([createdAt])
+}

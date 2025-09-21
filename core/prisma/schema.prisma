@@ -1,0 +1,159 @@
+// XAOS Project Prisma Schema
+// Database schema for TMF-ready node editor and high-performance spreadsheet
+// Based on requirements from CLAUDE.md documentation
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Users table - Authentication and user management
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  projects Project[]
+
+  // Indexes
+  @@index([email])
+  @@index([createdAt])
+  @@map("users")
+}
+
+// Projects table - Container for spreadsheets and nodes
+model Project {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spreadsheets       Spreadsheet[]
+  nodeConfigurations NodeConfiguration[]
+  nodeConnections    NodeConnection[]
+
+  // Indexes
+  @@index([userId])
+  @@index([name])
+  @@index([createdAt])
+  @@map("projects")
+}
+
+// Spreadsheets table - Spreadsheet metadata and configuration
+model Spreadsheet {
+  id           Int      @id @default(autoincrement())
+  name         String
+  projectId    Int      @map("project_id")
+  schemaConfig Json     @map("schema_config") // Column definitions
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  project         Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  spreadsheetData SpreadsheetData[]
+  autoSaves       AutoSave[]
+
+  // Indexes
+  @@index([projectId])
+  @@index([name])
+  @@index([createdAt])
+  @@map("spreadsheets")
+}
+
+// Spreadsheet data table - Individual cell data with formulas
+model SpreadsheetData {
+  id            Int      @id @default(autoincrement())
+  spreadsheetId Int      @map("spreadsheet_id")
+  rowIndex      Int      @map("row_index")
+  columnName    String   @map("column_name") @db.VarChar(100)
+  value         String?
+  formula       String? // SQL-like formula if applicable
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  spreadsheet Spreadsheet @relation(fields: [spreadsheetId], references: [id], onDelete: Cascade)
+
+  // Constraints
+  @@unique([spreadsheetId, rowIndex, columnName])
+  @@index([spreadsheetId])
+  @@index([rowIndex])
+  @@index([columnName])
+  @@map("spreadsheet_data")
+}
+
+// Node configurations table - TMF node definitions
+model NodeConfiguration {
+  id            Int      @id @default(autoincrement())
+  projectId     Int      @map("project_id")
+  name          String
+  nodeType      String   @map("node_type") @db.VarChar(100) // 'data_processing', 'api_call', 'conditional'
+  configuration Json // TMF configuration
+  positionX     Int      @default(0) @map("position_x")
+  positionY     Int      @default(0) @map("position_y")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  project           Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceConnections NodeConnection[] @relation("SourceNode")
+  targetConnections NodeConnection[] @relation("TargetNode")
+
+  // Indexes
+  @@index([projectId])
+  @@index([nodeType])
+  @@index([name])
+  @@index([createdAt])
+  @@map("node_configurations")
+}
+
+// Node connections table - Connections between nodes
+model NodeConnection {
+  id           Int      @id @default(autoincrement())
+  projectId    Int      @map("project_id")
+  sourceNodeId Int      @map("source_node_id")
+  targetNodeId Int      @map("target_node_id")
+  sourcePort   String?  @map("source_port") @db.VarChar(100)
+  targetPort   String?  @map("target_port") @db.VarChar(100)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  project    Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceNode NodeConfiguration @relation("SourceNode", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  targetNode NodeConfiguration @relation("TargetNode", fields: [targetNodeId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([projectId])
+  @@index([sourceNodeId])
+  @@index([targetNodeId])
+  @@index([createdAt])
+  @@map("node_connections")
+}
+
+// Auto-saves table - Auto-save functionality for spreadsheets
+model AutoSave {
+  id            Int      @id @default(autoincrement())
+  spreadsheetId Int      @map("spreadsheet_id")
+  saveData      Json     @map("save_data")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relations
+  spreadsheet Spreadsheet @relation(fields: [spreadsheetId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([spreadsheetId])
+  @@index([createdAt])
+  @@map("auto_saves")
+}

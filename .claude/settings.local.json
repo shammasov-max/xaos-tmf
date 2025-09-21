@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx create-next-app:*)",
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(tree:*)",
+      "Bash(npx prisma:*)",
+      "Bash(chmod:*)",
+      "Bash(cat:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm run:*)",
+      "Bash(timeout 5 npm run dev)",
+      "Bash(curl:*)",
+      "Bash(timeout 10 npm run dev)",
+      "WebSearch",
+      "mcp__memory__create_entities"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

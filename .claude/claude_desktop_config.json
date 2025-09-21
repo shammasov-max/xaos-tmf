@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "prisma": {
+      "command": "npx",
+      "args": ["-y", "@prisma/mcp-server"],
+      "cwd": "X:\\a\\xaos\\core",
+      "env": {
+        "DATABASE_URL": "postgresql://postgres:password@localhost:5432/xaos_development"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "X:\\a\\xaos"],
+      "env": {}
+    },
+    "nextjs-analyzer": {
+      "command": "node",
+      "args": ["X:\\a\\xaos\\.claude\\mcp-nextjs-server.js"],
+      "cwd": "X:\\a\\xaos\\web",
+      "env": {
+        "NODE_ENV": "development"
+      }
+    }
+  }
+}

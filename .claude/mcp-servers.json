@@ -1,0 +1,62 @@
+{
+  "mcpServers": {
+    "prisma": {
+      "command": "npx",
+      "args": ["-y", "@prisma/mcp-server"],
+      "description": "Prisma MCP server for database development",
+      "features": [
+        "migrate-status",
+        "migrate-dev",
+        "migrate-reset",
+        "Create-Prisma-Postgres-Database"
+      ],
+      "env": {
+        "PRISMA_DATABASE_URL": "${DATABASE_URL}",
+        "NODE_ENV": "development"
+      }
+    },
+    "nextjs": {
+      "command": "npx",
+      "args": ["-y", "@vercel/mcp-next"],
+      "description": "Next.js MCP server for app development",
+      "features": [
+        "analyze-routes",
+        "api-inspection",
+        "component-analysis",
+        "app-directory-scan"
+      ],
+      "env": {
+        "NEXT_PROJECT_PATH": "./web"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "./"],
+      "description": "Filesystem access for project files",
+      "features": [
+        "read_file",
+        "write_file",
+        "create_directory",
+        "list_directory"
+      ]
+    }
+  },
+  "development": {
+    "enabled": true,
+    "autoStart": [
+      "prisma",
+      "nextjs",
+      "filesystem"
+    ],
+    "workingDirectory": "X:\\a\\xaos",
+    "logLevel": "info"
+  },
+  "project": {
+    "name": "XAOS",
+    "type": "fullstack",
+    "frontend": "web/",
+    "backend": "core/",
+    "database": "postgresql+prisma",
+    "mcp_version": "1.0.0"
+  }
+}
